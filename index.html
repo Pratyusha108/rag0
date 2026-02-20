@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rag0 - browser-native RAG engine</title>
+  <meta name="description" content="RAG pipeline that runs entirely in the browser. No API keys, no server.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>rag0</h1>
+      <p class="tagline">RAG pipeline that runs entirely in your browser. No API keys, no server.</p>
+    </header>
+
+    <main>
+      <div id="rag-container"></div>
+
+      <section class="how-it-works">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Embed</strong>
+              <p>Your question gets converted to a 384-dimensional vector using MiniLM. Runs locally in ONNX runtime via Transformers.js.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Retrieve</strong>
+              <p>Cosine similarity search finds the most relevant documents from the knowledge base. Sub-millisecond for small datasets.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>Generate</strong>
+              <p>If your browser supports WebGPU, SmolLM2 generates an answer from the retrieved context. Otherwise, the retrieved chunks are returned directly.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="architecture">
+        <h2>Architecture</h2>
+        <pre class="arch-diagram">
+  Question
+     |
+     v
+ [ MiniLM Embedder ]  ~50ms per query
+     |
+     v                         +-----------------+
+ [ Vector Store ] ----cosine---| Knowledge Base  |
+     |              similarity | (pre-embedded)  |
+     v                         +-----------------+
+ [ Top-K Chunks ]
+     |
+     +--- WebGPU? ---> [ SmolLM2 LLM ] ---> Generated Answer
+     |        no
+     +---------------> [ Template ]    ---> Chunk-based Answer
+        </pre>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <a href="https://github.com/Pratyusha108/rag0" target="_blank" rel="noopener">Source on GitHub</a>
+        &middot; MIT License
+      </p>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { RAGPipeline } from './src/pipeline.js';
+    import { ChatUI } from './src/ui.js';
+
+    const pipeline = new RAGPipeline({ topK: 3, threshold: 0.25 });
+    const chat = new ChatUI('#rag-container', pipeline, {
+      kbPath: './data/knowledge-base.json'
+    });
+  </script>
+</body>
+</html>
