@@ -1,13 +1,13 @@
 # rag0
 
-Full RAG pipeline in the browser. No API keys, no server, no data leaves your device.
+**r**etrieve. **a**nswer. **g**o. -- zero server, zero API keys, runs in your browser.
 
 ![demo](demo.gif)
 *Demo GIF -- record with the knowledge base loaded and a few queries*
 
 ## Why I built this
 
-Every RAG tutorial out there assumes you have an OpenAI key and a Pinecone account. I wanted to see if the entire pipeline -- embedding, vector search, and text generation -- could run in a single browser tab with zero external dependencies. Turns out it can.
+Every search tutorial I found required a cloud account, an API key, and a backend. I wanted to see if the entire pipeline -- embedding, vector search, and text generation -- could run in a single browser tab with zero external dependencies. Turns out it can.
 
 The embedding model (MiniLM) runs in ONNX via Transformers.js. Vector search is cosine similarity over float32 arrays. If your browser supports WebGPU, SmolLM2 handles generation. If not, the retrieved chunks are returned directly, which works surprisingly well for a curated knowledge base.
 
